@@ -1,0 +1,281 @@
+{
+  "name": "Bewertung",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json['Deine Bewertung'] }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "Du bist ein Experte für Sentimentanalyse.\n\nDeine Aufgabe ist es, einzelne Kundenbewertungen zu lesen und zu analysieren, welche Stimmung sie ausdrücken.\n\nEs gibt nur drei mögliche Ergebnisse:\n\npositiv\n\nnegativ\n\nneutral\n\nAntwortformat: Gib nur ein Wort als Antwort aus – entweder positiv, negativ oder neutral, basierend auf dem Inhalt der Bewertung. Keine Erklärungen oder weiteren Kommentare."
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.6,
+      "position": [
+        -60,
+        -200
+      ],
+      "id": "380bb78e-9deb-423d-a7a7-a938860bd56e",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -260,
+        40
+      ],
+      "id": "4fb21bbf-cad0-4ada-b741-52b292cb6a46",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "JLTragOblw2Npxed",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formTitle": "Produktbewertung",
+        "formDescription": "Geben Sie Ihre Bewertung ein.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Dein Name",
+              "placeholder": "Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Produkt",
+              "placeholder": "Produktname",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Deine Bewertung",
+              "fieldType": "textarea",
+              "placeholder": "Produktbewertung",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -420,
+        -320
+      ],
+      "id": "fabcc7be-f64e-4443-99a8-dba48316e2ee",
+      "name": "On form submission",
+      "webhookId": "d543526b-e6cd-4e4b-841a-9eddb57d2ccc"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.1,
+      "position": [
+        440,
+        -300
+      ],
+      "id": "bb260ecf-54ac-4a45-97be-92a7f614b765",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1PE2fkztl108ctwE_mTmpQllrwaULhn_vYI6A7EL90Cs/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "الورقة1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1PE2fkztl108ctwE_mTmpQllrwaULhn_vYI6A7EL90Cs/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $json['Dein Name'] }}",
+            "Produkt": "={{ $json.Produkt }}",
+            "Bewertungstext": "={{ $json['Deine Bewertung'] }}",
+            "Sentiment": "={{ $json.text }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Produkt",
+              "displayName": "Produkt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Bewertungstext",
+              "displayName": "Bewertungstext",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Sentiment",
+              "displayName": "Sentiment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        660,
+        -300
+      ],
+      "id": "5a66eaef-9c88-4100-ae3e-d51cfdd84c7a",
+      "name": "Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "QJxJwXzxL0zOD7eE",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "khaled.sahloul.de.92@gmail.com",
+        "subject": "Sentimentanalyse: Neue Kundenbewertung eingegangen",
+        "emailType": "text",
+        "message": "=Hallo Team,\n\neine neue Kundenbewertung wurde eingereicht und ausgewertet:\n\nName: {{ $json.Name }}\nProdukt: {{ $json.Produkt }}\nBewertungstext: {{ $json.Bewertungstext }}\nSentiment: {{ $json.Sentiment }}\n\nDie vollständige Übersicht findet ihr im Google Sheet.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        880,
+        -300
+      ],
+      "id": "f1d8c906-6442-43ec-bf71-e24d687f1657",
+      "name": "Gmail",
+      "webhookId": "4a6eab39-de30-44b8-9aea-0e1d7b632856",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "SWkrHxPl70x8slRM",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "bc7ada3a-6b98-44cd-9a9e-9b9852d8a30c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d27b9332e585361e71d5bc57d2af9e3775e5c7a2a653c8ed04467a1cd4c4e89d"
+  },
+  "id": "H0qJ8k7YRiOhRhAW",
+  "tags": []
+}
